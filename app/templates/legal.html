@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>lotbell — {{ "Privacy Policy" if page == "privacy" else "Terms of Service" }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/lotbell-brand-tokens.css') }}">
+  <style>
+    body { margin:0; font-family: system-ui, sans-serif; background: var(--lb-bg-canvas); color: var(--lb-ink-primary); line-height:1.65; }
+    main { max-width: 720px; margin: 40px auto; padding: 28px; background: var(--lb-bg-surface); border:1px solid var(--lb-border-rule); border-radius: 14px; }
+    h1 { color: var(--lb-spruce); margin-top: 0; }
+    a { color: var(--lb-spruce); }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="/">← Back to lotbell</a></p>
+    {% if page == "privacy" %}
+      <h1>Privacy Policy</h1>
+      <p><strong>Audience:</strong> lotbell is built for parents and adult caregivers, not children under 13.</p>
+      <p><strong>Demo Mode:</strong> The public portfolio demo runs without user accounts, ads, or third-party tracking SDKs. Avoid entering sensitive personal information into the shared Demo Household.</p>
+      <p><strong>Barcode Lookups:</strong> Entered barcodes are queried through public product databases (including Open Food Facts, USDA FoodData Central, and UPCitemdb) and cached to reduce repeat lookups.</p>
+      <p><strong>Future Accounts &amp; Deletions:</strong> When user accounts launch, proof photos are stored privately with EXIF/GPS metadata stripped and permanent in-app account deletion enabled.</p>
+    {% else %}
+      <h1>Terms of Service</h1>
+      <p>lotbell aggregates public U.S. federal recall notices from openFDA, CPSC, and USDA FSIS for informational use only. It does not provide medical, legal, or regulatory advice.</p>
+      <p>A "no active match" result is not a safety guarantee. Always verify product codes, lots, and remedies directly against the linked official agency notice.</p>
+      <p>Data attributions: openFDA (CC0 1.0), CPSC, USDA FSIS, and Open Food Facts (ODbL).</p>
+    {% endif %}
+  </main>
+</body>
+</html>

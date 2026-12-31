@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>lotbell — Calm Household Recall Safety</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='brand/favicon.svg') }}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='brand/favicon-32x32.png') }}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='brand/favicon-16x16.png') }}">
+  <link rel="shortcut icon" href="{{ url_for('static', filename='brand/favicon.ico') }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='brand/apple-touch-icon.png') }}">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#184E43" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141817" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/lotbell-brand-tokens.css') }}">
+  <style>
+    :root {
+      --bg-subtle: #ECE7DE;
+      --stop-fg: #B83227; --stop-bg: #FBECEA; --stop-bd: #E5B4AE;
+      --verify-fg: #8E5B13; --verify-bg: #FCF3E3; --verify-bd: #E7C992;
+      --diff-fg: #3C5667; --diff-bg: #EAF0F4; --diff-bd: #B8CAD6;
+      --clear-fg: #1F6345; --clear-bg: #E7F3ED; --clear-bd: #A9D4C0;
+      --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    }
+    [data-theme="dark"] {
+      --bg-subtle: #252C29;
+      --stop-fg: #F08077; --stop-bg: #321D1B; --stop-bd: #68332E;
+      --verify-fg: #E9B056; --verify-bg: #2E2414; --verify-bd: #61471F;
+      --diff-fg: #9AB8CC; --diff-bg: #1B272E; --diff-bd: #364F5E;
+      --clear-fg: #6EC69E; --clear-bg: #162B22; --clear-bd: #2A5744;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--font-body);
+      background: var(--lb-bg-canvas); color: var(--lb-ink-primary);
+      line-height: 1.5;
+    }
+    a { color: var(--lb-spruce); }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--lb-bg-surface); border-bottom: 1px solid var(--lb-border-rule);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 12px 0; flex-wrap: wrap;
+    }
+    .brand-link img { height: 34px; display: block; }
+    .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button, .btn {
+      font: inherit; font-size: 0.875rem; font-weight: 600;
+      padding: 8px 13px; border-radius: 9px; cursor: pointer;
+      border: 1px solid var(--lb-border-rule); background: var(--lb-bg-surface);
+      color: var(--lb-ink-primary); text-decoration: none; display: inline-flex;
+      align-items: center; gap: 6px; transition: background 140ms ease;
+    }
+    button:hover, .btn:hover { background: var(--bg-subtle); }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    .btn-primary {
+      background: var(--lb-spruce); color: #F5F2EC; border-color: var(--lb-spruce);
+    }
+    [data-theme="dark"] .btn-primary { color: #141817; }
+    .btn-primary:hover { opacity: 0.92; background: var(--lb-spruce); }
+    .hero {
+      padding: 28px 0 20px; border-bottom: 1px solid var(--lb-border-rule);
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; flex-wrap: wrap;
+    }
+    .hero h1 {
+      margin: 0 0 6px; font-family: var(--font-display);
+      font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -0.02em;
+    }
+    .hero p { margin: 0; color: var(--lb-ink-secondary); max-width: 640px; }
+    .tabs {
+      display: flex; gap: 6px; overflow-x: auto; padding: 16px 0 0;
+      border-bottom: 1px solid var(--lb-border-rule); margin-bottom: 22px;
+    }
+    .tab {
+      border: none; border-bottom: 2px solid transparent; border-radius: 0;
+      background: transparent; color: var(--lb-ink-secondary); padding: 10px 14px;
+      white-space: nowrap;
+    }
+    .tab.active { color: var(--lb-spruce); border-bottom-color: var(--lb-spruce); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .card {
+      background: var(--lb-bg-surface); border: 1px solid var(--lb-border-rule);
+      border-radius: 14px; padding: 18px;
+    }
+    .kpi-num { font-family: var(--font-display); font-size: 2rem; font-weight: 700; line-height: 1.1; }
+    .kpi-lbl { color: var(--lb-ink-secondary); font-size: 0.85rem; margin-top: 4px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.75rem; font-weight: 700; padding: 3px 9px;
+      border-radius: 999px; border: 1px solid transparent;
+    }
+    .pill.stop { color: var(--stop-fg); background: var(--stop-bg); border-color: var(--stop-bd); }
+    .pill.verify { color: var(--verify-fg); background: var(--verify-bg); border-color: var(--verify-bd); }
+    .pill.diff { color: var(--diff-fg); background: var(--diff-bg); border-color: var(--diff-bd); }
+    .pill.clear { color: var(--clear-fg); background: var(--clear-bg); border-color: var(--clear-bd); }
+    .pill.brass { color: var(--lb-brass-text); background: var(--verify-bg); border-color: var(--verify-bd); }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .between { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+    input, select {
+      font: inherit; padding: 9px 11px; border-radius: 9px;
+      border: 1px solid var(--lb-border-rule); background: var(--lb-bg-surface);
+      color: var(--lb-ink-primary); min-width: 140px;
+    }
+    .form-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+    .verdict-box {
+      border-radius: 14px; padding: 18px; border: 1.5px solid var(--lb-border-rule);
+      margin-top: 14px;
+    }
+    .verdict-box.stop { background: var(--stop-bg); border-color: var(--stop-bd); color: var(--stop-fg); }
+    .verdict-box.verify { background: var(--verify-bg); border-color: var(--verify-bd); color: var(--verify-fg); }
+    .verdict-box.diff { background: var(--diff-bg); border-color: var(--diff-bd); color: var(--diff-fg); }
+    .verdict-box.clear { background: var(--clear-bg); border-color: var(--clear-bd); color: var(--clear-fg); }
+    .muted { color: var(--lb-ink-secondary); font-size: 0.85rem; }
+    footer {
+      margin-top: 40px; padding: 22px 0 36px; border-top: 1px solid var(--lb-border-rule);
+      font-size: 0.8rem; color: var(--lb-ink-secondary);
+    }
+    #toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: var(--lb-spruce); color: #F5F2EC; padding: 10px 18px;
+      border-radius: 999px; font-weight: 600; font-size: 0.875rem;
+      display: none; z-index: 50;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a href="/" class="brand-link" aria-label="lotbell home">
+        <img id="brandLogo" src="{{ url_for('static', filename='brand/lotbell-horizontal-light.svg') }}" alt="lotbell">
+      </a>
+      <div class="nav-actions">
+        <button type="button" id="themeToggle">Iron Cast Dark</button>
+        <button type="button" id="resetDemoBtn">Reset Demo Data</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <h1>Calm recall alerts for everything in your home.</h1>
+        <p>Unified U.S. recall monitoring across openFDA, CPSC, and USDA FSIS — zero login wall, no ads, and instant Demo Household mode.</p>
+      </div>
+      <div class="row">
+        <button type="button" class="btn-primary" data-jump="store-run">Start Store Run</button>
+        <button type="button" data-jump="recalls">Browse Live Recalls</button>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="overview">Overview</button>
+      <button class="tab" data-tab="shelf">My Shelf</button>
+      <button class="tab" data-tab="recalls">Live Recalls</button>
+      <button class="tab" data-tab="store-run">Store Run</button>
+    </nav>
+
+    <section class="panel active" id="panel-overview">
+      <div class="grid" style="margin-bottom: 18px;">
+        <div class="card"><div class="kpi-num mono" id="kpiMatches">—</div><div class="kpi-lbl">Active Shelf Alerts</div></div>
+        <div class="card"><div class="kpi-num mono" id="kpiRecalls">—</div><div class="kpi-lbl">Normalized Recall Notices</div></div>
+        <div class="card"><div class="kpi-num mono" id="kpiNoReceipt">—</div><div class="kpi-lbl">No-Receipt Refund Matches</div></div>
+      </div>
+
+      <div class="card" style="margin-bottom: 18px;">
+        <div class="between" style="margin-bottom: 10px;">
+          <h2 style="margin:0; font-family:var(--font-display); font-size:1.2rem;">Active Household Matches</h2>
+          <span class="pill brass" id="demoLabel">Demo Household</span>
+        </div>
+        <div id="matchesList" class="stack"><p class="muted">Loading household matches...</p></div>
+      </div>
+
+      <div class="card">
+        <div class="between" style="margin-bottom: 10px;">
+          <h3 style="margin:0; font-family:var(--font-display); font-size:1rem;">Agency Sync Health</h3>
+          <button type="button" id="syncNowBtn">Sync Live Federal Recalls</button>
+        </div>
+        <div id="syncHealth" class="grid"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-shelf">
+      <div class="card" style="margin-bottom: 18px;">
+        <h2 style="margin:0 0 12px; font-family:var(--font-display); font-size:1.15rem;">Add Item To My Shelf</h2>
+        <div class="row" style="margin-bottom: 10px;">
+          <input id="shelfUpc" class="mono" placeholder="Optional UPC/EAN (e.g. 012345678905)" style="flex:1;">
+          <button type="button" id="lookupUpcBtn">Lookup Barcode</button>
+        </div>
+        <form id="addShelfForm" class="form-grid">
+          <select id="shelfZone">
+            <option>Pantry</option>
+            <option>Medicine Cabinet</option>
+            <option>Nursery</option>
+            <option>Pets</option>
+            <option>Garage</option>
+          </select>
+          <input id="shelfName" required placeholder="Product name">
+          <input id="shelfBrand" placeholder="Brand">
+          <select id="shelfCategory">
+            <option>Food</option>
+            <option>Baby &amp; Kids</option>
+            <option>Medicine</option>
+            <option>Home &amp; Kitchen</option>
+            <option>Pets</option>
+          </select>
+          <input id="shelfLot" class="mono" placeholder="Lot / Model (optional)">
+          <input id="shelfEst" class="mono" placeholder="EST. # (optional)">
+          <button type="submit" class="btn-primary">Add To Shelf</button>
+        </form>
+      </div>
+      <div id="shelfList" class="stack"></div>
+    </section>
+
+    <section class="panel" id="panel-recalls">
+      <div class="card" style="margin-bottom: 16px;">
+        <div class="row">
+          <input id="recallQuery" placeholder="Search product, brand, or hazard..." style="flex:1; min-width:200px;">
+          <select id="recallSource">
+            <option value="">All Sources</option>
+            <option value="FDA">FDA</option>
+            <option value="CPSC">CPSC</option>
+            <option value="USDA_FSIS">USDA FSIS</option>
+          </select>
+          <select id="recallSeverity">
+            <option value="">Any Severity</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+          <label class="row" style="font-size:0.85rem; gap:5px;">
+            <input type="checkbox" id="recallNoReceipt" style="min-width:auto;"> No Receipt Needed
+          </label>
+          <button type="button" class="btn-primary" id="searchRecallsBtn">Filter</button>
+        </div>
+      </div>
+      <div id="recallsList" class="stack"></div>
+    </section>
+
+    <section class="panel" id="panel-store-run">
+      <div class="card">
+        <h2 style="margin:0 0 6px; font-family:var(--font-display); font-size:1.2rem;">Store-Run Mode</h2>
+        <p class="muted" style="margin:0 0 14px;">Check an item before it hits your cart. Enter a barcode, brand, or product name and compare against active notices. <em>No active match is not a safety guarantee.</em></p>
+        <form id="storeRunForm" class="form-grid">
+          <input id="srUpc" class="mono" placeholder="UPC / EAN (try 012345678905)">
+          <input id="srBrand" placeholder="Brand (e.g. Harbor Mill Foods)">
+          <input id="srName" placeholder="Product name">
+          <select id="srCategory">
+            <option>Food</option>
+            <option>Baby &amp; Kids</option>
+            <option>Medicine</option>
+            <option>Home &amp; Kitchen</option>
+            <option>Pets</option>
+          </select>
+          <input id="srState" class="mono" maxlength="2" value="FL" placeholder="State (FL)">
+          <input id="srAllergens" placeholder="Allergens (peanut, sesame)">
+          <button type="submit" class="btn-primary">Check Item</button>
+        </form>
+        <div class="row" style="margin-top: 10px;">
+          <span class="muted">Try quick presets:</span>
+          <button type="button" data-sr="stop">Demo Stop (UPC Match)</button>
+          <button type="button" data-sr="verify">Demo Verify Lot</button>
+          <button type="button" data-sr="clear">Demo Clear</button>
+        </div>
+        <div id="storeRunResult"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p><strong>Safety Notice:</strong> lotbell aggregates public U.S. federal recall notices for informational use only. It is not medical advice, and "no active match" is not a safety guarantee. Always verify directly against official agency notices.</p>
+    <p>
+      Attributions:
+      <a href="https://open.fda.gov" target="_blank" rel="noopener">Data provided by the U.S. FDA (openFDA)</a> ·
+      <a href="https://www.cpsc.gov" target="_blank" rel="noopener">U.S. CPSC</a> ·
+      <a href="https://www.fsis.usda.gov" target="_blank" rel="noopener">USDA FSIS</a> ·
+      <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts (ODbL)</a> ·
+      <a href="/privacy">Privacy Policy</a> ·
+      <a href="/terms">Terms</a>
+    </p>
+  </footer>
+
+  <div id="toast"></div>
+
+  <script>
+    const LOGO_LIGHT = "{{ url_for('static', filename='brand/lotbell-horizontal-light.svg') }}";
+    const LOGO_DARK = "{{ url_for('static', filename='brand/lotbell-horizontal-dark.svg') }}";
+    const state = { householdId: null };
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const toast = (msg) => {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.style.display = "block";
+      clearTimeout(window._t); window._t = setTimeout(() => { el.style.display = "none"; }, 2800);
+    };
+
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("brandLogo").src = theme === "dark" ? LOGO_DARK : LOGO_LIGHT;
+      document.getElementById("themeToggle").textContent = theme === "dark" ? "Kitchen Porcelain" : "Iron Cast Dark";
+      localStorage.setItem("lb_theme", theme);
+    }
+    applyTheme(localStorage.getItem("lb_theme") || "light");
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+    });
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+      document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${name}`));
+    }
+    document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.querySelectorAll("[data-jump]").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.jump)));
+
+    function badgeForVerdict(v) {
+      if (v.startsWith("Stop")) return { cls: "stop", icon: "STOP" };
+      if (v.startsWith("Verify")) return { cls: "verify", icon: "CHECK" };
+      if (v.startsWith("Likely")) return { cls: "diff", icon: "INFO" };
+      return { cls: "clear", icon: "CLEAR" };
+    }
+
+    async function loadHouseholdId() {
+      const res = await fetch("/api/demo/household");
+      const data = await res.json();
+      state.householdId = data.household_id;
+      document.getElementById("demoLabel").textContent = `${data.name} (${data.state_code || "US"})`;
+    }
+
+    async function loadOverview() {
+      const [hRes, mRes] = await Promise.all([
+        fetch("/health"),
+        fetch(`/api/households/${state.householdId}/matches`),
+      ]);
+      const health = await hRes.json();
+      const { matches } = await mRes.json();
+      const active = matches.filter((m) => m.status === "Action Needed" || m.status === "Proof Saved" || m.status === "Claim Pending");
+      document.getElementById("kpiMatches").textContent = active.length;
+      document.getElementById("kpiRecalls").textContent = health.total_recalls;
+      document.getElementById("kpiNoReceipt").textContent = matches.filter((m) => m.no_receipt_needed === 1).length;
+
+      document.getElementById("matchesList").innerHTML = matches.length ? matches.map((m) => `
+        <div class="card" style="padding:14px;">
+          <div class="between">
+            <div>
+              <div class="row" style="margin-bottom:6px;">
+                <span class="pill ${m.severity === "High" ? "stop" : "verify"}">${m.severity === "High" ? "ALERT" : "CHECK"} · ${esc(m.source)}</span>
+                <span class="pill clear">${esc(m.status)}</span>
+                ${m.no_receipt_needed === 1 ? '<span class="pill brass">No Receipt Needed</span>' : ""}
+                ${m.no_resell_lock === 1 && m.status !== "Refunded" && m.status !== "Disposed" ? '<span class="pill stop">Do Not Resell</span>' : ""}
+              </div>
+              <strong>${esc(m.title)}</strong>
+              <div class="muted">${esc(m.zone)} · ${esc(m.item_name)} — ${esc(m.match_reason)}</div>
+              ${m.estimated_refund ? `<div class="mono" style="margin-top:4px;font-size:0.85rem;">Est. refund: $${Number(m.estimated_refund).toFixed(2)}</div>` : ""}
+            </div>
+            <div class="row">
+              <select aria-label="Update match status" data-match-id="${m.id}">
+                ${["Action Needed","Checked Safe","Proof Saved","Claim Pending","Refunded","Disposed","False Positive"].map(
+                  (s) => `<option ${m.status === s ? "selected" : ""}>${s}</option>`
+                ).join("")}
+              </select>
+              <a class="btn" href="${esc(m.official_url)}" target="_blank" rel="noopener">Official Notice</a>
+            </div>
+          </div>
+        </div>`).join("") : '<p class="muted">No active matches on this household shelf.</p>';
+
+      document.querySelectorAll("[data-match-id]").forEach((sel) => {
+        sel.addEventListener("change", async (e) => {
+          const r = await fetch(`/api/matches/${sel.dataset.matchId}/status`, {
+            method: "PATCH", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: e.target.value }),
+          });
+          if (r.ok) { toast(`Updated to ${e.target.value}`); loadOverview(); }
+        });
+      });
+
+      document.getElementById("syncHealth").innerHTML = Object.entries(health.sources).map(([src, info]) => `
+        <div class="card" style="padding:12px;">
+          <div class="between"><strong>${esc(src)}</strong><span class="pill ${info.status === "ok" ? "clear" : "verify"}">${esc(info.status)}</span></div>
+          <div class="muted mono" style="margin-top:6px;">Last sync: ${esc(info.finished_at || "not run yet")}</div>
+          ${info.error_summary ? `<div class="muted mono" style="margin-top:4px;">Note: ${esc(info.error_summary)}</div>` : ""}
+        </div>`).join("");
+    }
+
+    async function loadShelf() {
+      const { items } = await (await fetch(`/api/households/${state.householdId}/shelf`)).json();
+      document.getElementById("shelfList").innerHTML = items.length ? items.map((it) => `
+        <div class="card" style="padding:14px;">
+          <div class="between">
+            <div>
+              <strong>${esc(it.item_name)}</strong>
+              <div class="muted">${esc(it.zone)} · ${esc(it.brand || "Unbranded")} · ${esc(it.category || "General")}</div>
+            </div>
+            <div class="mono muted">${esc(it.upc_ean || "")} ${esc(it.lot_or_model || "")} ${esc(it.est_number || "")}</div>
+          </div>
+        </div>`).join("") : '<div class="card"><p class="muted">Your shelf is empty. Add an item above to start monitoring.</p></div>';
+    }
+
+    async function loadRecalls() {
+      const params = new URLSearchParams({ limit: "40" });
+      const q = document.getElementById("recallQuery").value.trim();
+      const src = document.getElementById("recallSource").value;
+      const sev = document.getElementById("recallSeverity").value;
+      if (q) params.set("q", q);
+      if (src) params.set("source", src);
+      if (sev) params.set("severity", sev);
+      if (document.getElementById("recallNoReceipt").checked) params.set("no_receipt", "1");
+
+      const data = await (await fetch(`/api/recalls?${params}`)).json();
+      document.getElementById("recallsList").innerHTML = data.recalls.length ? data.recalls.map((r) => `
+        <div class="card" style="padding:16px;">
+          <div class="between">
+            <div style="flex:1;">
+              <div class="row" style="margin-bottom:6px;">
+                <span class="pill ${r.severity === "High" ? "stop" : "verify"}">${esc(r.source)} · ${esc(r.severity)}</span>
+                ${r.no_receipt_needed === 1 ? '<span class="pill brass">No Receipt Needed</span>' : ""}
+                ${(r.pathogen_tags || []).map((p) => `<span class="pill stop">${esc(p)}</span>`).join("")}
+                ${(r.allergen_tags || []).map((a) => `<span class="pill verify">${esc(a)}</span>`).join("")}
+              </div>
+              <strong>${esc(r.title)}</strong>
+              <div class="muted" style="margin:4px 0;">${esc(r.brand_or_firm || "")} · <span class="mono">${esc(r.agency_published_date || "Date N/A")}</span></div>
+              <p style="margin:6px 0 0; font-size:0.9rem;">${esc(r.reason_summary || r.product_description || "")}</p>
+            </div>
+            <a class="btn" href="${esc(r.official_url)}" target="_blank" rel="noopener">Official Notice</a>
+          </div>
+        </div>`).join("") : '<div class="card"><p class="muted">No recalls matched those filters.</p></div>';
+    }
+
+    document.getElementById("syncNowBtn").addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true; btn.textContent = "Syncing...";
+      try {
+        const res = await fetch("/api/sync", { method: "POST" });
+        const data = await res.json();
+        if (data.status === "cooldown") {
+          toast(`Recently synced — try again in ${data.retry_after_seconds}s.`);
+        } else {
+          const added = (data.results || []).reduce((sum, r) => sum + (r.new || 0), 0);
+          toast(`Sync complete — ${added} new recall notice(s) pulled.`);
+          await Promise.all([loadOverview(), loadRecalls()]);
+        }
+      } catch {
+        toast("Sync request timed out — check Agency Sync Health.");
+      } finally {
+        btn.disabled = false; btn.textContent = "Sync Live Federal Recalls";
+      }
+    });
+
+    document.getElementById("lookupUpcBtn").addEventListener("click", async () => {
+      const code = document.getElementById("shelfUpc").value.trim();
+      if (!code) return toast("Enter a UPC/EAN first.");
+      const data = await (await fetch(`/api/barcode/${encodeURIComponent(code)}`)).json();
+      if (data.found) {
+        document.getElementById("shelfName").value = data.product_name || "";
+        document.getElementById("shelfBrand").value = data.brand || "";
+        if (data.category) document.getElementById("shelfCategory").value = data.category;
+        toast(`Found via ${data.lookup_source}`);
+      } else {
+        toast("Not found in free barcode APIs — enter manually.");
+      }
+    });
+
+    document.getElementById("addShelfForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const body = {
+        zone: document.getElementById("shelfZone").value,
+        item_name: document.getElementById("shelfName").value,
+        brand: document.getElementById("shelfBrand").value,
+        category: document.getElementById("shelfCategory").value,
+        upc_ean: document.getElementById("shelfUpc").value.trim() || null,
+        lot_or_model: document.getElementById("shelfLot").value.trim() || null,
+        est_number: document.getElementById("shelfEst").value.trim() || null,
+      };
+      const res = await fetch(`/api/households/${state.householdId}/shelf`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      });
+      if (res.ok) {
+        const out = await res.json();
+        e.target.reset(); document.getElementById("shelfUpc").value = "";
+        toast(`Saved! ${out.new_matches} new match(es).`);
+        await Promise.all([loadShelf(), loadOverview()]);
+      }
+    });
+
+    document.getElementById("searchRecallsBtn").addEventListener("click", loadRecalls);
+
+    document.getElementById("storeRunForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        upc_ean: document.getElementById("srUpc").value.trim(),
+        brand: document.getElementById("srBrand").value.trim(),
+        item_name: document.getElementById("srName").value.trim(),
+        category: document.getElementById("srCategory").value,
+        state_code: document.getElementById("srState").value.trim().toUpperCase(),
+        allergen_watch: document.getElementById("srAllergens").value.split(",").map((x) => x.trim()).filter(Boolean),
+      };
+      const data = await (await fetch("/api/store-run/check", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
+      })).json();
+      const b = badgeForVerdict(data.verdict);
+      document.getElementById("storeRunResult").innerHTML = `
+        <div class="verdict-box ${b.cls}">
+          <div class="between">
+            <strong style="font-size:1.15rem;">[${b.icon}] ${esc(data.verdict)}</strong>
+            ${data.matches && data.matches[0] ? `<a class="btn" href="${esc(data.matches[0].official_url)}" target="_blank" rel="noopener">Official Notice</a>` : ""}
+          </div>
+          <p style="margin:6px 0;">${esc(data.reason)}</p>
+          <p class="muted" style="margin:0; color:inherit; opacity:0.85;">${esc(data.safety_notice)}</p>
+        </div>`;
+    });
+
+    document.querySelectorAll("[data-sr]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.sr === "stop") {
+          srUpc.value = "012345678905"; srBrand.value = "Harbor Mill Foods"; srName.value = "Almond Spread"; srState.value = "FL";
+        } else if (btn.dataset.sr === "verify") {
+          srUpc.value = ""; srBrand.value = "Oakridge Provision Co."; srName.value = "Turkey Strips"; srState.value = "FL";
+        } else {
+          srUpc.value = ""; srBrand.value = "Safe Pantry Co"; srName.value = "Rolled Oats"; srState.value = "FL";
+        }
+        document.getElementById("storeRunForm").requestSubmit();
+      });
+    });
+
+    document.getElementById("resetDemoBtn").addEventListener("click", async () => {
+      const data = await (await fetch("/api/demo/reset", { method: "POST" })).json();
+      state.householdId = data.household_id;
+      toast("Demo Household reset.");
+      await Promise.all([loadOverview(), loadShelf(), loadRecalls()]);
+    });
+
+    (async () => {
+      await loadHouseholdId();
+      await Promise.all([loadOverview(), loadShelf(), loadRecalls()]);
+    })();
+  </script>
+</body>
+</html>

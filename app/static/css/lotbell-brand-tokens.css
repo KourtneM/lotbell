@@ -1,0 +1,28 @@
+/* lotbell Brand Tokens — Finalized Option 2 System */
+:root {
+  /* Kitchen Porcelain (Light) */
+  --lb-bg-canvas: #F5F2EC;
+  --lb-bg-surface: #FFFFFF;
+  --lb-border-rule: #DED7CB;
+  --lb-ink-primary: #1B2120;
+  --lb-ink-secondary: #535E5B;
+
+  /* Brand Colors */
+  --lb-spruce: #184E43;        /* 9.50:1 on #FFFFFF | 8.51:1 on #F5F2EC (AAA) */
+  --lb-brass-display: #C88A2E; /* 2.95:1 on #FFFFFF — wordmark/brackets/accents ONLY */
+  --lb-brass-text: #8E5B13;    /* 5.74:1 on #FFFFFF | 5.14:1 on #F5F2EC (AA body text!) */
+}
+
+[data-theme="dark"] {
+  /* Iron Cast (Dark) */
+  --lb-bg-canvas: #141817;
+  --lb-bg-surface: #1D2321;
+  --lb-border-rule: #2E3633;
+  --lb-ink-primary: #F2EFE9;   /* 15.60:1 on #141817 (AAA) */
+  --lb-ink-secondary: #A6B0AC;
+
+  /* Brand Colors (Dark) */
+  --lb-spruce: #3B8E7B;        /* 4.55:1 on #141817 (AA) */
+  --lb-brass-display: #DCA046; /* 7.81:1 on #141817 (AAA) */
+  --lb-brass-text: #DCA046;
+}
